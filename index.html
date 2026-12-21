@@ -27,25 +27,30 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--coral);outline-offs
 .pad{padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
 .wrap{max-width:720px;margin:0 auto}
 
-/* Màn hình chính kiểu màn hình khoá */
-#home{min-height:100%;background:radial-gradient(120% 80% at 50% 0%,var(--sea2),var(--sea));color:#fff}
-#home .wrap{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding-top:max(28px,env(safe-area-inset-top,0px));padding-bottom:max(24px,env(safe-area-inset-bottom,0px))}
-.date{text-align:center;font-weight:500;opacity:.85;margin:8px 0 0}
-.clock{text-align:center;font-size:clamp(64px,20vw,108px);font-weight:700;line-height:1;margin:4px 0 0;letter-spacing:-.02em}
-.card{margin:auto 0;padding:28px 0 12px;text-align:center}
-.label{font-size:14px;opacity:.75;margin:0 0 6px}
-.word{display:block;width:100%;background:none;border:0;padding:6px 0;font-size:clamp(44px,13vw,76px);font-weight:800;line-height:1.05;color:#fff;overflow-wrap:anywhere}
-.word:active{opacity:.7}
-.ipa{margin:6px 0 0;font-size:18px;opacity:.85}
-.mean{margin:14px auto 0;max-width:30ch;font-size:19px;font-weight:500}
-.pos{display:inline-block;margin-top:10px;font-size:14px;padding:2px 12px;border-radius:99px;background:rgba(255,255,255,.14)}
-.row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:24px}
-.big{min-height:52px;padding:0 22px;border-radius:99px;border:0;font-weight:700;display:inline-flex;align-items:center;gap:10px;font-size:17px}
-.big.light{background:#fff;color:var(--sea)}
+/* Màn hình chính: hình nền của bạn + thẻ nhỏ kiểu widget */
+#home{position:relative;min-height:100vh;min-height:100dvh;color:#fff;background:#6f8fa3 linear-gradient(180deg,#9cc3d8 0%,#6f98ae 45%,#3d6474 100%) center/cover no-repeat fixed}
+#home.has-bg{background-color:#222;background-attachment:scroll}
+#home .wrap{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding-top:max(22px,env(safe-area-inset-top,0px));padding-bottom:max(16px,env(safe-area-inset-bottom,0px))}
+.date{text-align:center;font-weight:600;font-size:17px;margin:6px 0 0;text-shadow:0 1px 6px rgba(0,0,0,.35)}
+.clock{text-align:center;font-size:clamp(48px,11vw,72px);font-weight:700;line-height:1;margin:2px 0 0;letter-spacing:-.02em;text-shadow:0 2px 12px rgba(0,0,0,.3)}
+.widget{width:min(360px,100%);margin-top:22px;padding:14px 16px 16px;border-radius:22px;color:#10262d;background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);box-shadow:0 6px 24px rgba(0,0,0,.18)}
+@media(prefers-color-scheme:dark){.widget{color:#eef5f6;background:rgba(20,28,32,.58)}.widget .ipa,.widget .label{color:#c3d3d7}}
+:root[data-theme=light] .widget{color:#10262d;background:rgba(255,255,255,.62)}
+.whead{display:flex;align-items:center;gap:4px}
+.label{flex:1;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#4f6970;margin:0}
+.arrow{width:32px;height:32px;border-radius:99px;border:0;background:rgba(127,127,127,.16);font-size:18px;line-height:1;padding:0}
+.word{display:block;background:none;border:0;padding:2px 0 0;text-align:left;font-size:32px;font-weight:800;line-height:1.1;color:inherit;overflow-wrap:anywhere}
+.word:active{opacity:.6}
+.widget .ipa{margin:2px 0 0;font-size:15px;color:#4f6970}
+.mean{margin:6px 0 0;font-size:16px;font-weight:500;line-height:1.4}
+.pos{display:inline-block;margin-right:6px;font-size:12px;font-weight:600;padding:1px 8px;border-radius:99px;background:rgba(127,127,127,.18);vertical-align:2px}
+.row{display:flex;gap:8px;margin-top:12px}
+.big{min-height:40px;padding:0 14px;border-radius:99px;border:0;font-weight:700;display:inline-flex;align-items:center;gap:6px;font-size:15px}
+.big svg{width:18px;height:18px}
+.big.light{background:#10262d;color:#fff}
 .big.coral{background:var(--coral);color:#1c0d08}
-.nav{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:22px}
-.ghost{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid rgba(255,255,255,.28);background:transparent;color:#fff;font-size:15px}
-.hint{text-align:center;font-size:13px;opacity:.7;margin:14px 0 0}
+.tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:auto;padding-top:20px}
+.ghost{min-height:36px;padding:0 14px;border-radius:99px;border:0;background:rgba(0,0,0,.32);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#fff;font-size:14px}
 
 /* Trang chi tiết */
 .top{position:-webkit-sticky;position:sticky;top:0;z-index:2;background:var(--sea);color:#fff;padding-top:max(10px,env(safe-area-inset-top,0px));padding-bottom:10px}
@@ -91,7 +96,7 @@ mark{background:none;color:var(--coral);font-weight:700}
 .grid b{display:block;font-size:17px}
 .grid span{font-size:13px;color:var(--mute)}
 .grid .done{border-color:var(--coral)}
-@media(min-width:700px){.wrap{max-width:820px}.en{font-size:19px}.vi{font-size:16px}h2{font-size:26px}.hero h1{font-size:64px}.mean{font-size:22px}.grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}}
+@media(min-width:700px){.wrap{max-width:820px}.en{font-size:19px}.vi{font-size:16px}h2{font-size:26px}.hero h1{font-size:64px}.grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}}
 .msg{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#10262d;color:#fff;padding:12px 18px;border-radius:12px;font-size:15px;max-width:90vw;display:none;z-index:5}
 </style>
 </head>
@@ -101,23 +106,26 @@ mark{background:none;color:var(--coral);font-weight:700}
   <div class="wrap pad">
     <p class="date" id="hDate"></p>
     <p class="clock" id="hClock"></p>
-    <div class="card">
-      <p class="label" id="hLabel">Từ mới hôm nay</p>
+    <div class="widget">
+      <div class="whead">
+        <p class="label" id="hLabel">Từ mới hôm nay</p>
+        <button class="arrow" id="hPrev" aria-label="Từ trước">‹</button>
+        <button class="arrow" id="hNext" aria-label="Từ sau">›</button>
+      </div>
       <button class="word" id="hWord" aria-label="Mở chi tiết từ"></button>
       <p class="ipa" id="hIpa"></p>
-      <span class="pos" id="hPos"></span>
-      <p class="mean" id="hMean"></p>
+      <p class="mean"><span class="pos" id="hPos"></span><span id="hMean"></span></p>
       <div class="row">
         <button class="big light" id="hSay"></button>
-        <button class="big coral" id="hOpen">Xem chi tiết</button>
+        <button class="big coral" id="hOpen">Chi tiết ›</button>
       </div>
     </div>
-    <div class="nav">
-      <button class="ghost" id="hPrev">‹ Từ trước</button>
+    <div class="tools">
       <button class="ghost" id="hList">Tất cả từ</button>
-      <button class="ghost" id="hNext">Từ sau ›</button>
+      <button class="ghost" id="hBg">Chọn hình nền</button>
+      <button class="ghost" id="hBgOff" hidden>Bỏ hình nền</button>
     </div>
-    <p class="hint">Bấm vào từ để xem ví dụ, từ trái nghĩa và các dạng từ.</p>
+    <input type="file" id="bgFile" accept="image/*" hidden>
   </div>
 </div>
 
@@ -308,7 +316,7 @@ function home(){
   const x=cur();
   $('hLabel').textContent=off===0?'Từ mới hôm nay':(off<0?`Từ của ${-off} ngày trước`:`Từ của ${off} ngày sau`);
   $('hWord').textContent=x.w;$('hIpa').textContent=x.ipa;$('hPos').textContent=x.p;$('hMean').textContent=x.vi;
-  $('hSay').innerHTML=ICON+'Nghe phát âm';$('hSay').dataset.say=x.w;
+  $('hSay').innerHTML=ICON+'Nghe';$('hSay').dataset.say=x.w;
 }
 
 // Trang chi tiết
@@ -363,6 +371,8 @@ document.addEventListener('click',e=>{
     case 'hPrev':off--;home();break;
     case 'hNext':off++;home();break;
     case 'hList':go('danh-sach');break;
+    case 'hBg':$('bgFile').click();break;
+    case 'hBgOff':try{localStorage.removeItem('tm-bg')}catch(e){}applyBg();break;
     case 'sNorm':setRate(0.9);break;
     case 'sSlow':setRate(0.6);break;
     case 'dLearn':{const w=cur().w;learned=learned.includes(w)?learned.filter(x=>x!==w):[...learned,w];store.set('tm-learned',learned);detail();break}
@@ -370,6 +380,22 @@ document.addEventListener('click',e=>{
 });
 
 addEventListener('claude:export',e=>e.detail.setRows('#lGrid',W.map(x=>({'Từ':x.w,'Phiên âm':x.ipa,'Loại từ':x.p,'Nghĩa':x.vi,'Ví dụ':x.ex.map(a=>a[0]).join(' / '),'Trái nghĩa':x.ant.map(a=>a[0]).join(', ')}))));
+
+// Hình nền riêng: chọn ảnh trong Ảnh, thu nhỏ rồi lưu trong máy
+function applyBg(){const u=localStorage.getItem('tm-bg');const h=$('home');
+  h.style.backgroundImage=u?`url("${u}")`:'';h.classList.toggle('has-bg',!!u);$('hBgOff').hidden=!u}
+$('bgFile').addEventListener('change',e=>{
+  const f=e.target.files&&e.target.files[0];if(!f)return;
+  const url=URL.createObjectURL(f),img=new Image();
+  img.onload=()=>{const k=Math.min(1,2000/Math.max(img.width,img.height));const c=document.createElement('canvas');
+    c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    URL.revokeObjectURL(url);let d=c.toDataURL('image/jpeg',0.82);
+    try{localStorage.setItem('tm-bg',d)}catch(err){try{d=c.toDataURL('image/jpeg',0.6);localStorage.setItem('tm-bg',d)}catch(err2){toast('Ảnh quá lớn, hãy chọn ảnh khác.');return}}
+    applyBg();e.target.value=''};
+  img.onerror=()=>{URL.revokeObjectURL(url);toast('Không mở được ảnh này.')};
+  img.src=url;
+});
+applyBg();
 
 show();
 if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
