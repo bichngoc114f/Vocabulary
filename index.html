@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Từ mới mỗi ngày</title>
+<meta name="claude:search" content="Ứng dụng học từ vựng tiếng Anh: mỗi ngày hiện một từ mới lớn như màn hình khoá điện thoại, kèm phiên âm và nghĩa tiếng Việt. Bấm vào từ để mở trang chi tiết với câu ví dụ, từ trái nghĩa và các dạng danh, động, tính, trạng từ, mỗi phần có nút loa đọc phát âm Anh Mỹ. Giống thẻ từ vựng hay ứng dụng word of the day.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0e3a47">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="Từ mới">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--sea:#0e3a47;--sea2:#14505f;--coral:#ff7a59;--bg:light-dark(#ffffff,#0a2730);--ink:light-dark(#10262d,#eef5f6);--mute:light-dark(#4f6970,#a7bfc4);--line:light-dark(#dbe6e8,#1d4450);--chip:light-dark(#eef5f6,#123744)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.view{display:none}.view.on{display:block}
+.pad{padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+.wrap{max-width:720px;margin:0 auto}
+
+/* Màn hình chính kiểu màn hình khoá */
+#home{min-height:100%;background:radial-gradient(120% 80% at 50% 0%,var(--sea2),var(--sea));color:#fff}
+#home .wrap{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding-top:max(28px,env(safe-area-inset-top,0px));padding-bottom:max(24px,env(safe-area-inset-bottom,0px))}
+.date{text-align:center;font-weight:500;opacity:.85;margin:8px 0 0}
+.clock{text-align:center;font-size:clamp(64px,20vw,108px);font-weight:700;line-height:1;margin:4px 0 0;letter-spacing:-.02em}
+.card{margin:auto 0;padding:28px 0 12px;text-align:center}
+.label{font-size:14px;opacity:.75;margin:0 0 6px}
+.word{display:block;width:100%;background:none;border:0;padding:6px 0;font-size:clamp(44px,13vw,76px);font-weight:800;line-height:1.05;color:#fff;overflow-wrap:anywhere}
+.word:active{opacity:.7}
+.ipa{margin:6px 0 0;font-size:18px;opacity:.85}
+.mean{margin:14px auto 0;max-width:30ch;font-size:19px;font-weight:500}
+.pos{display:inline-block;margin-top:10px;font-size:14px;padding:2px 12px;border-radius:99px;background:rgba(255,255,255,.14)}
+.row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:24px}
+.big{min-height:52px;padding:0 22px;border-radius:99px;border:0;font-weight:700;display:inline-flex;align-items:center;gap:10px;font-size:17px}
+.big.light{background:#fff;color:var(--sea)}
+.big.coral{background:var(--coral);color:#1c0d08}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:22px}
+.ghost{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid rgba(255,255,255,.28);background:transparent;color:#fff;font-size:15px}
+.hint{text-align:center;font-size:13px;opacity:.7;margin:14px 0 0}
+
+/* Trang chi tiết */
+.top{position:-webkit-sticky;position:sticky;top:0;z-index:2;background:var(--sea);color:#fff;padding-top:max(10px,env(safe-area-inset-top,0px));padding-bottom:10px}
+.top .wrap{display:flex;align-items:center;gap:10px}
+.back{min-height:44px;padding:0 12px 0 6px;border:0;background:none;color:#fff;display:inline-flex;align-items:center;gap:4px;font-size:16px}
+.speed{margin-left:auto;display:flex;border:1px solid rgba(255,255,255,.3);border-radius:99px;overflow:hidden}
+.speed button{min-height:40px;padding:0 14px;border:0;background:none;color:#fff;font-size:14px}
+.speed button[aria-pressed=true]{background:#fff;color:var(--sea);font-weight:700}
+.hero{background:var(--sea);color:#fff;padding-bottom:28px}
+.hero h1{margin:0;font-size:clamp(40px,11vw,60px);line-height:1.05;font-weight:800;overflow-wrap:anywhere}
+.hero .line{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:10px}
+.hero p{margin:12px 0 0;font-size:18px}
+.hero .ipa{margin:0;font-size:18px}
+
+section{padding-top:28px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+section:last-of-type{border-bottom:0}
+.sh{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+h2{margin:0;font-size:22px;line-height:1.2}
+.all{min-height:44px;padding:0 16px;border-radius:99px;border:0;background:var(--coral);color:#1c0d08;font-weight:700;font-size:15px;display:inline-flex;align-items:center;gap:8px}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+li:first-child{border-top:0}
+li .t{flex:1}
+.en{margin:0;font-size:17px;font-weight:500}
+.vi{margin:2px 0 0;color:var(--mute);font-size:15px}
+.k{display:inline-block;min-width:6.5em;font-size:13px;font-weight:700;color:var(--coral)}
+.none{color:var(--mute);font-style:italic}
+.spk{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--chip);color:var(--ink);display:grid;place-items:center}
+.hero .spk,.card .spk{background:rgba(255,255,255,.16);color:#fff}
+.spk svg,.all svg,.big svg{width:22px;height:22px}
+.spk.on,.all.on,.big.on{animation:p 1s ease-in-out infinite}
+@keyframes p{50%{opacity:.5}}
+@media(prefers-reduced-motion:reduce){.spk.on,.all.on,.big.on{animation:none;outline:3px solid var(--coral)}}
+mark{background:none;color:var(--coral);font-weight:700}
+.learn{margin:26px 0 8px;display:flex;gap:12px;flex-wrap:wrap}
+.learn button{min-height:48px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--chip);font-weight:700}
+.learn button[aria-pressed=true]{background:var(--coral);border-color:var(--coral);color:#1c0d08}
+.note{font-size:13px;color:var(--mute);margin:18px 0 calc(28px + env(safe-area-inset-bottom,0px))}
+
+/* Danh sách */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;padding:20px 0 40px}
+.grid button{text-align:left;min-height:64px;padding:10px 14px;border-radius:14px;border:1px solid var(--line);background:var(--chip)}
+.grid b{display:block;font-size:17px}
+.grid span{font-size:13px;color:var(--mute)}
+.grid .done{border-color:var(--coral)}
+@media(min-width:700px){.wrap{max-width:820px}.en{font-size:19px}.vi{font-size:16px}h2{font-size:26px}.hero h1{font-size:64px}.mean{font-size:22px}.grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}}
+.msg{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#10262d;color:#fff;padding:12px 18px;border-radius:12px;font-size:15px;max-width:90vw;display:none;z-index:5}
+</style>
+</head>
+<body>
+
+<div id="home" class="view">
+  <div class="wrap pad">
+    <p class="date" id="hDate"></p>
+    <p class="clock" id="hClock"></p>
+    <div class="card">
+      <p class="label" id="hLabel">Từ mới hôm nay</p>
+      <button class="word" id="hWord" aria-label="Mở chi tiết từ"></button>
+      <p class="ipa" id="hIpa"></p>
+      <span class="pos" id="hPos"></span>
+      <p class="mean" id="hMean"></p>
+      <div class="row">
+        <button class="big light" id="hSay"></button>
+        <button class="big coral" id="hOpen">Xem chi tiết</button>
+      </div>
+    </div>
+    <div class="nav">
+      <button class="ghost" id="hPrev">‹ Từ trước</button>
+      <button class="ghost" id="hList">Tất cả từ</button>
+      <button class="ghost" id="hNext">Từ sau ›</button>
+    </div>
+    <p class="hint">Bấm vào từ để xem ví dụ, từ trái nghĩa và các dạng từ.</p>
+  </div>
+</div>
+
+<div id="chi-tiet" class="view">
+  <div class="top"><div class="wrap pad">
+    <button class="back" data-go="">‹ Trở về</button>
+    <div class="speed" role="group" aria-label="Tốc độ đọc">
+      <button id="sNorm" aria-pressed="true">Bình thường</button>
+      <button id="sSlow" aria-pressed="false">Chậm</button>
+    </div>
+  </div></div>
+  <div class="hero"><div class="wrap pad" id="dHero"></div></div>
+  <div class="wrap pad" id="dBody"></div>
+</div>
+
+<div id="danh-sach" class="view">
+  <div class="top"><div class="wrap pad">
+    <button class="back" data-go="">‹ Trở về</button>
+    <b style="margin-left:auto">Tất cả từ</b>
+  </div></div>
+  <div class="wrap pad"><div class="grid" id="lGrid"></div></div>
+</div>
+
+<div class="msg" id="msg" role="status"></div>
+
+<script>
+{
+// Bộ từ (trình độ trung cấp B1–B2, phát âm Anh Mỹ). Mỗi dạng từ: [từ, nghĩa]; '' = không có dạng phổ biến.
+const W=[
+{w:'resilient',ipa:'/rɪˈzɪliənt/',p:'tính từ',vi:'kiên cường, mau hồi phục sau khó khăn',
+ ex:[['Children are often more resilient than adults think.','Trẻ em thường kiên cường hơn người lớn nghĩ.'],['She stayed resilient after losing her job.','Cô ấy vẫn vững vàng sau khi mất việc.']],
+ ant:[['fragile','mong manh, dễ vỡ'],['vulnerable','dễ bị tổn thương']],
+ f:{n:['resilience','sự kiên cường'],v:'',a:['resilient','kiên cường'],r:['resiliently','một cách kiên cường']}},
+{w:'generous',ipa:'/ˈdʒenərəs/',p:'tính từ',vi:'hào phóng, rộng lượng',
+ ex:[['My grandmother is generous with her time.','Bà tôi rất sẵn lòng dành thời gian cho mọi người.'],['Thank you for your generous gift.','Cảm ơn món quà hào phóng của bạn.']],
+ ant:[['stingy','keo kiệt'],['selfish','ích kỷ']],
+ f:{n:['generosity','sự hào phóng'],v:'',a:['generous','hào phóng'],r:['generously','một cách hào phóng']}},
+{w:'ambitious',ipa:'/æmˈbɪʃəs/',p:'tính từ',vi:'có hoài bão, nhiều tham vọng',
+ ex:[['He is ambitious and wants to start his own company.','Anh ấy có hoài bão và muốn tự mở công ty.'],['That is an ambitious plan for one year.','Đó là một kế hoạch đầy tham vọng cho một năm.']],
+ ant:[['unambitious','không có chí tiến thủ'],['aimless','không mục đích']],
+ f:{n:['ambition','hoài bão, tham vọng'],v:'',a:['ambitious','có hoài bão'],r:['ambitiously','đầy tham vọng']}},
+{w:'curious',ipa:'/ˈkjʊriəs/',p:'tính từ',vi:'tò mò, ham hiểu biết',
+ ex:[['Cats are curious animals.','Mèo là loài vật tò mò.'],['I am curious about how this machine works.','Tôi tò mò cái máy này hoạt động thế nào.']],
+ ant:[['indifferent','thờ ơ'],['uninterested','không quan tâm']],
+ f:{n:['curiosity','sự tò mò'],v:'',a:['curious','tò mò'],r:['curiously','một cách tò mò']}},
+{w:'reliable',ipa:'/rɪˈlaɪəbl/',p:'tính từ',vi:'đáng tin cậy',
+ ex:[['I need a reliable car for work.','Tôi cần một chiếc xe đáng tin cậy để đi làm.'],['She is the most reliable person on our team.','Cô ấy là người đáng tin cậy nhất nhóm chúng tôi.']],
+ ant:[['unreliable','không đáng tin'],['untrustworthy','không thể tin tưởng']],
+ f:{n:['reliability','độ tin cậy'],v:['rely','dựa vào, tin cậy'],a:['reliable','đáng tin cậy'],r:['reliably','một cách đáng tin cậy']}},
+{w:'achieve',ipa:'/əˈtʃiːv/',p:'động từ',vi:'đạt được (mục tiêu, thành tích)',
+ ex:[['You can achieve your goals if you work hard.','Bạn có thể đạt được mục tiêu nếu chăm chỉ.'],['The team achieved great results this year.','Cả nhóm đã đạt kết quả rất tốt năm nay.']],
+ ant:[['fail','thất bại'],['miss','bỏ lỡ, trượt']],
+ f:{n:['achievement','thành tựu'],v:['achieve','đạt được'],a:['achievable','có thể đạt được'],r:''}},
+{w:'decide',ipa:'/dɪˈsaɪd/',p:'động từ',vi:'quyết định',
+ ex:[['We decided to stay home tonight.','Chúng tôi quyết định ở nhà tối nay.'],['It is hard to decide which dress to buy.','Thật khó quyết định nên mua chiếc váy nào.']],
+ ant:[['hesitate','do dự'],['waver','lưỡng lự']],
+ f:{n:['decision','quyết định'],v:['decide','quyết định'],a:['decisive','quả quyết'],r:['decisively','một cách dứt khoát']}},
+{w:'improve',ipa:'/ɪmˈpruːv/',p:'động từ',vi:'cải thiện, làm cho tốt hơn',
+ ex:[['I read every day to improve my English.','Tôi đọc mỗi ngày để cải thiện tiếng Anh.'],['The weather should improve tomorrow.','Thời tiết chắc sẽ khá hơn vào ngày mai.']],
+ ant:[['worsen','trở nên tệ hơn'],['decline','suy giảm']],
+ f:{n:['improvement','sự cải thiện'],v:['improve','cải thiện'],a:['improved','được cải thiện'],r:''}},
+{w:'confident',ipa:'/ˈkɑːnfɪdənt/',p:'tính từ',vi:'tự tin; chắc chắn',
+ ex:[['She feels confident before the interview.','Cô ấy thấy tự tin trước buổi phỏng vấn.'],['I am confident that we will win.','Tôi chắc chắn chúng ta sẽ thắng.']],
+ ant:[['insecure','thiếu tự tin'],['doubtful','nghi ngờ']],
+ f:{n:['confidence','sự tự tin'],v:'',a:['confident','tự tin'],r:['confidently','một cách tự tin']}},
+{w:'patient',ipa:'/ˈpeɪʃnt/',p:'tính từ',vi:'kiên nhẫn',
+ ex:[['Please be patient, the bus will come soon.','Hãy kiên nhẫn, xe buýt sắp đến rồi.'],['Good teachers are patient with their students.','Giáo viên giỏi luôn kiên nhẫn với học trò.']],
+ ant:[['impatient','thiếu kiên nhẫn'],['restless','bồn chồn']],
+ f:{n:['patience','sự kiên nhẫn'],v:'',a:['patient','kiên nhẫn'],r:['patiently','một cách kiên nhẫn']}},
+{w:'honest',ipa:'/ˈɑːnɪst/',p:'tính từ',vi:'trung thực, thật thà',
+ ex:[['To be honest, I did not like the movie.','Thành thật mà nói, tôi không thích bộ phim đó.'],['He gave me an honest answer.','Anh ấy cho tôi một câu trả lời thật lòng.']],
+ ant:[['dishonest','không trung thực'],['deceitful','dối trá']],
+ f:{n:['honesty','sự trung thực'],v:'',a:['honest','trung thực'],r:['honestly','thật lòng']}},
+{w:'encourage',ipa:'/ɪnˈkɜːrɪdʒ/',p:'động từ',vi:'khuyến khích, động viên',
+ ex:[['My parents encouraged me to travel.','Bố mẹ khuyến khích tôi đi du lịch.'],['Teachers should encourage students to ask questions.','Giáo viên nên khuyến khích học sinh đặt câu hỏi.']],
+ ant:[['discourage','làm nản lòng'],['deter','ngăn cản']],
+ f:{n:['encouragement','sự động viên'],v:['encourage','khuyến khích'],a:['encouraging','đáng khích lệ'],r:['encouragingly','một cách khích lệ']}},
+{w:'efficient',ipa:'/ɪˈfɪʃnt/',p:'tính từ',vi:'hiệu quả, năng suất (ít lãng phí)',
+ ex:[['This new washing machine is very efficient.','Chiếc máy giặt mới này rất tiết kiệm và hiệu quả.'],['She is an efficient worker.','Cô ấy là người làm việc năng suất.']],
+ ant:[['inefficient','kém hiệu quả'],['wasteful','lãng phí']],
+ f:{n:['efficiency','hiệu suất'],v:'',a:['efficient','hiệu quả'],r:['efficiently','một cách hiệu quả']}},
+{w:'accurate',ipa:'/ˈækjərət/',p:'tính từ',vi:'chính xác',
+ ex:[['The weather forecast was accurate today.','Dự báo thời tiết hôm nay rất chính xác.'],['Please give me an accurate number.','Làm ơn cho tôi con số chính xác.']],
+ ant:[['inaccurate','không chính xác'],['wrong','sai']],
+ f:{n:['accuracy','độ chính xác'],v:'',a:['accurate','chính xác'],r:['accurately','một cách chính xác']}},
+{w:'appreciate',ipa:'/əˈpriːʃieɪt/',p:'động từ',vi:'trân trọng, cảm kích',
+ ex:[['I really appreciate your help.','Tôi thật sự cảm kích sự giúp đỡ của bạn.'],['You will appreciate home more after a long trip.','Sau chuyến đi dài, bạn sẽ trân trọng ngôi nhà hơn.']],
+ ant:[['undervalue','coi nhẹ'],['disregard','phớt lờ']],
+ f:{n:['appreciation','sự trân trọng'],v:['appreciate','trân trọng'],a:['appreciative','biết ơn, cảm kích'],r:['appreciatively','một cách cảm kích']}},
+{w:'flexible',ipa:'/ˈfleksəbl/',p:'tính từ',vi:'linh hoạt; dẻo',
+ ex:[['My working hours are flexible.','Giờ làm việc của tôi linh hoạt.'],['Yoga helps keep your body flexible.','Yoga giúp cơ thể dẻo dai.']],
+ ant:[['rigid','cứng nhắc'],['inflexible','không linh hoạt']],
+ f:{n:['flexibility','sự linh hoạt'],v:['flex','uốn, gập'],a:['flexible','linh hoạt'],r:['flexibly','một cách linh hoạt']}},
+{w:'persuade',ipa:'/pərˈsweɪd/',p:'động từ',vi:'thuyết phục',
+ ex:[['She persuaded me to try the spicy soup.','Cô ấy thuyết phục tôi ăn thử món súp cay.'],['It is hard to persuade him to change his mind.','Thật khó thuyết phục anh ấy đổi ý.']],
+ ant:[['dissuade','can ngăn'],['discourage','làm nản lòng']],
+ f:{n:['persuasion','sự thuyết phục'],v:['persuade','thuyết phục'],a:['persuasive','có sức thuyết phục'],r:['persuasively','đầy thuyết phục']}},
+{w:'careful',ipa:'/ˈkerfl/',p:'tính từ',vi:'cẩn thận',
+ ex:[['Be careful, the floor is wet.','Cẩn thận, sàn nhà đang ướt.'],['He is very careful with money.','Anh ấy rất cẩn thận trong chi tiêu.']],
+ ant:[['careless','bất cẩn'],['reckless','liều lĩnh']],
+ f:{n:['care','sự cẩn thận, chăm sóc'],v:['care','quan tâm'],a:['careful','cẩn thận'],r:['carefully','một cách cẩn thận']}},
+{w:'responsible',ipa:'/rɪˈspɑːnsəbl/',p:'tính từ',vi:'có trách nhiệm; chịu trách nhiệm',
+ ex:[['Who is responsible for this project?','Ai chịu trách nhiệm dự án này?'],['She is a responsible young woman.','Cô ấy là một cô gái có trách nhiệm.']],
+ ant:[['irresponsible','vô trách nhiệm'],['careless','cẩu thả']],
+ f:{n:['responsibility','trách nhiệm'],v:'',a:['responsible','có trách nhiệm'],r:['responsibly','một cách có trách nhiệm']}},
+{w:'strengthen',ipa:'/ˈstreŋkθn/',p:'động từ',vi:'củng cố, làm mạnh thêm',
+ ex:[['Exercise strengthens your heart.','Tập thể dục giúp tim khoẻ hơn.'],['The trip strengthened our friendship.','Chuyến đi đã gắn kết tình bạn của chúng tôi.']],
+ ant:[['weaken','làm yếu đi'],['undermine','làm suy yếu']],
+ f:{n:['strength','sức mạnh'],v:['strengthen','củng cố'],a:['strong','mạnh'],r:['strongly','mạnh mẽ']}},
+{w:'succeed',ipa:'/səkˈsiːd/',p:'động từ',vi:'thành công',
+ ex:[['If you keep trying, you will succeed.','Nếu cứ cố gắng, bạn sẽ thành công.'],['She succeeded in passing the exam.','Cô ấy đã thi đỗ.']],
+ ant:[['fail','thất bại'],['lose','thua']],
+ f:{n:['success','sự thành công'],v:['succeed','thành công'],a:['successful','thành công'],r:['successfully','một cách thành công']}},
+{w:'create',ipa:'/kriˈeɪt/',p:'động từ',vi:'tạo ra, sáng tạo',
+ ex:[['She creates beautiful paintings.','Cô ấy vẽ nên những bức tranh đẹp.'],['The new factory will create many jobs.','Nhà máy mới sẽ tạo ra nhiều việc làm.']],
+ ant:[['destroy','phá huỷ'],['ruin','làm hỏng']],
+ f:{n:['creation','sự tạo ra, tác phẩm'],v:['create','tạo ra'],a:['creative','sáng tạo'],r:['creatively','một cách sáng tạo']}},
+{w:'hopeful',ipa:'/ˈhoʊpfl/',p:'tính từ',vi:'đầy hy vọng',
+ ex:[['We are hopeful that the rain will stop.','Chúng tôi hy vọng trời sẽ tạnh mưa.'],['He gave me a hopeful smile.','Anh ấy nở một nụ cười đầy hy vọng.']],
+ ant:[['hopeless','tuyệt vọng'],['pessimistic','bi quan']],
+ f:{n:['hope','hy vọng'],v:['hope','hy vọng'],a:['hopeful','đầy hy vọng'],r:['hopefully','hy vọng là']}},
+{w:'polite',ipa:'/pəˈlaɪt/',p:'tính từ',vi:'lịch sự, lễ phép',
+ ex:[['It is polite to say thank you.','Nói cảm ơn là phép lịch sự.'],['The waiter was very polite to us.','Người phục vụ rất lịch sự với chúng tôi.']],
+ ant:[['rude','thô lỗ'],['impolite','bất lịch sự']],
+ f:{n:['politeness','sự lịch sự'],v:'',a:['polite','lịch sự'],r:['politely','một cách lịch sự']}},
+{w:'familiar',ipa:'/fəˈmɪliər/',p:'tính từ',vi:'quen thuộc',
+ ex:[['This song sounds familiar.','Bài hát này nghe quen quen.'],['Are you familiar with this area?','Bạn có rành khu vực này không?']],
+ ant:[['unfamiliar','xa lạ'],['strange','lạ lẫm']],
+ f:{n:['familiarity','sự quen thuộc'],v:['familiarize','làm quen'],a:['familiar','quen thuộc'],r:['familiarly','một cách thân mật']}},
+{w:'comfortable',ipa:'/ˈkʌmftəbl/',p:'tính từ',vi:'thoải mái, dễ chịu',
+ ex:[['These shoes are very comfortable.','Đôi giày này rất êm chân.'],['Make yourself comfortable.','Cứ tự nhiên như ở nhà nhé.']],
+ ant:[['uncomfortable','khó chịu'],['awkward','ngượng ngùng']],
+ f:{n:['comfort','sự thoải mái'],v:['comfort','an ủi'],a:['comfortable','thoải mái'],r:['comfortably','một cách thoải mái']}},
+{w:'grateful',ipa:'/ˈɡreɪtfl/',p:'tính từ',vi:'biết ơn',
+ ex:[['I am grateful for your support.','Tôi biết ơn sự ủng hộ của bạn.'],['She was grateful to be home again.','Cô ấy thấy biết ơn vì lại được về nhà.']],
+ ant:[['ungrateful','vô ơn'],['thankless','bạc bẽo']],
+ f:{n:['gratitude','lòng biết ơn'],v:'',a:['grateful','biết ơn'],r:['gratefully','một cách biết ơn']}},
+{w:'simple',ipa:'/ˈsɪmpl/',p:'tính từ',vi:'đơn giản',
+ ex:[['The recipe is quick and simple.','Công thức này nhanh và đơn giản.'],['She likes simple clothes.','Cô ấy thích quần áo giản dị.']],
+ ant:[['complex','phức tạp'],['complicated','rắc rối']],
+ f:{n:['simplicity','sự đơn giản'],v:['simplify','đơn giản hoá'],a:['simple','đơn giản'],r:['simply','một cách đơn giản']}},
+{w:'independent',ipa:'/ˌɪndɪˈpendənt/',p:'tính từ',vi:'độc lập, tự lập',
+ ex:[['She became independent after college.','Cô ấy tự lập sau khi học xong đại học.'],['It is an independent coffee shop.','Đó là một quán cà phê tư nhân, không thuộc chuỗi nào.']],
+ ant:[['dependent','phụ thuộc'],['reliant','dựa dẫm']],
+ f:{n:['independence','sự độc lập'],v:'',a:['independent','độc lập'],r:['independently','một cách độc lập']}},
+{w:'attractive',ipa:'/əˈtræktɪv/',p:'tính từ',vi:'hấp dẫn, thu hút',
+ ex:[['The city is attractive to tourists.','Thành phố này thu hút khách du lịch.'],['They made me an attractive offer.','Họ đưa cho tôi một lời đề nghị hấp dẫn.']],
+ ant:[['unattractive','kém hấp dẫn'],['unappealing','không lôi cuốn']],
+ f:{n:['attraction','sự thu hút'],v:['attract','thu hút'],a:['attractive','hấp dẫn'],r:['attractively','một cách hấp dẫn']}}
+];
+
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+const spk=(t,lbl)=>`<button class="spk" data-say="${esc(t)}" aria-label="Nghe: ${esc(lbl||t)}">${ICON}</button>`;
+
+// Ngày hôm nay -> chỉ số từ (theo giờ máy)
+const now=new Date();
+const dayNum=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/864e5);
+const todayIdx=((dayNum%W.length)+W.length)%W.length;
+let off=0; // lệch so với hôm nay khi bấm Từ trước / Từ sau
+let rate=store.get('tm-rate',0.9);
+let learned=store.get('tm-learned',[]);
+const cur=()=>W[(((todayIdx+off)%W.length)+W.length)%W.length];
+
+// Đọc phát âm
+const synth=window.speechSynthesis;
+let voice=null;
+function pickVoice(){if(!synth)return;const vs=synth.getVoices().filter(v=>/^en[-_]US/i.test(v.lang));voice=vs.find(v=>/Samantha|Ava|Allison|Google US/i.test(v.name))||vs[0]||null}
+if(synth){pickVoice();synth.onvoiceschanged=pickVoice}
+let playing=null;
+function say(text,btn){
+  if(!synth){toast('Thiết bị này chưa hỗ trợ đọc. Hãy mở bằng Safari.');return}
+  synth.cancel();if(playing)playing.classList.remove('on');
+  const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=rate;if(voice)u.voice=voice;
+  playing=btn;btn&&btn.classList.add('on');
+  u.onend=u.onerror=()=>{btn&&btn.classList.remove('on')};
+  synth.speak(u);
+}
+let tt;function toast(s){const m=$('msg');m.textContent=s;m.style.display='block';clearTimeout(tt);tt=setTimeout(()=>m.style.display='none',3500)}
+
+// Màn hình chính
+const DAYS=['Chủ nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'];
+function tick(){const d=new Date();$('hDate').textContent=`${DAYS[d.getDay()]}, ${d.getDate()} tháng ${d.getMonth()+1}`;$('hClock').textContent=`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`}
+tick();setInterval(tick,15000);
+function home(){
+  const x=cur();
+  $('hLabel').textContent=off===0?'Từ mới hôm nay':(off<0?`Từ của ${-off} ngày trước`:`Từ của ${off} ngày sau`);
+  $('hWord').textContent=x.w;$('hIpa').textContent=x.ipa;$('hPos').textContent=x.p;$('hMean').textContent=x.vi;
+  $('hSay').innerHTML=ICON+'Nghe phát âm';$('hSay').dataset.say=x.w;
+}
+
+// Trang chi tiết
+function famRow(k,lbl,v){return v?`<li><div class="t"><p class="en"><span class="k">${lbl}</span>${esc(v[0])}</p><p class="vi">${esc(v[1])}</p></div>${spk(v[0])}</li>`:`<li><div class="t"><p class="en"><span class="k">${lbl}</span><span class="none">không có dạng phổ biến</span></p></div></li>`}
+function hl(s,w){const stem=w.replace(/e$/,'').slice(0,Math.max(4,w.length-3));return esc(s).replace(new RegExp(`\\b(${stem}\\w*)`,'i'),'<mark>$1</mark>')}
+function detail(){
+  const x=cur();const F=x.f;
+  $('dHero').innerHTML=`<h1>${esc(x.w)}</h1><div class="line"><p class="ipa">${esc(x.ipa)} · ${esc(x.p)}</p>${spk(x.w)}</div><p>${esc(x.vi)}</p>`;
+  const famAll=[F.n,F.v,F.a,F.r].filter(Boolean).map(v=>v[0]);
+  const exAll=x.ex.map(e=>e[0]).join(' ... ');
+  $('dBody').innerHTML=`
+  <section><div class="sh"><h2>Câu ví dụ</h2><button class="all" data-say="${esc(exAll)}">${ICON}Đọc cả phần</button></div>
+   <ul>${x.ex.map(e=>`<li><div class="t"><p class="en">${hl(e[0],x.w)}</p><p class="vi">${esc(e[1])}</p></div>${spk(e[0])}</li>`).join('')}</ul></section>
+  <section><div class="sh"><h2>Từ trái nghĩa</h2><button class="all" data-say="${esc(x.ant.map(a=>a[0]).join(', '))}">${ICON}Đọc cả phần</button></div>
+   <ul>${x.ant.map(a=>`<li><div class="t"><p class="en">${esc(a[0])}</p><p class="vi">${esc(a[1])}</p></div>${spk(a[0])}</li>`).join('')}</ul></section>
+  <section><div class="sh"><h2>Họ từ</h2><button class="all" data-say="${esc(famAll.join(', '))}">${ICON}Đọc cả phần</button></div>
+   <ul>${famRow('n','Danh từ',F.n)}${famRow('v','Động từ',F.v)}${famRow('a','Tính từ',F.a)}${famRow('r','Trạng từ',F.r)}</ul></section>
+  <div class="learn"><button id="dLearn" aria-pressed="${learned.includes(x.w)}">${learned.includes(x.w)?'Đã thuộc ✓':'Đánh dấu đã thuộc'}</button></div>
+  <p class="note">Giọng đọc Anh Mỹ lấy từ chính iPhone/iPad. Nếu không nghe thấy, hãy tắt chế độ im lặng và tăng âm lượng.</p>`;
+}
+
+// Danh sách
+function list(){
+  $('lGrid').innerHTML=W.map((x,i)=>`<button data-i="${i}" class="${learned.includes(x.w)?'done':''}"><b>${esc(x.w)}</b><span>${esc(x.vi)}</span></button>`).join('');
+}
+
+// Điều hướng bằng #
+function show(){
+  let h=location.hash.slice(1);
+  // Link từ widget: #chi-tiet-careful (hoặc #chi-tiet/careful) mở thẳng chi tiết của từ đó
+  const m=decodeURIComponent(h).match(/^chi-tiet[-\/]([a-z]+)$/i);
+  if(m){const i=W.findIndex(x=>x.w===m[1].toLowerCase());if(i>=0)off=i-todayIdx;h='chi-tiet'}
+  const v=['chi-tiet','danh-sach'].includes(h)?h:'home';
+  document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id===v));
+  if(synth)synth.cancel();
+  if(v==='home')home();else if(v==='chi-tiet')detail();else list();
+  window.scrollTo(0,0);
+}
+const go=h=>{if(location.hash.slice(1)===h)show();else location.hash=h};
+addEventListener('hashchange',show);
+
+function setRate(r){rate=r;store.set('tm-rate',r);$('sNorm').setAttribute('aria-pressed',r>0.7);$('sSlow').setAttribute('aria-pressed',r<=0.7)}
+setRate(rate);
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.say){say(b.dataset.say,b);return}
+  if(b.dataset.go!==undefined){go(b.dataset.go);return}
+  if(b.dataset.i!==undefined){off=+b.dataset.i-todayIdx;go('');return}
+  switch(b.id){
+    case 'hWord':case 'hOpen':go('chi-tiet');break;
+    case 'hPrev':off--;home();break;
+    case 'hNext':off++;home();break;
+    case 'hList':go('danh-sach');break;
+    case 'sNorm':setRate(0.9);break;
+    case 'sSlow':setRate(0.6);break;
+    case 'dLearn':{const w=cur().w;learned=learned.includes(w)?learned.filter(x=>x!==w):[...learned,w];store.set('tm-learned',learned);detail();break}
+  }
+});
+
+addEventListener('claude:export',e=>e.detail.setRows('#lGrid',W.map(x=>({'Từ':x.w,'Phiên âm':x.ipa,'Loại từ':x.p,'Nghĩa':x.vi,'Ví dụ':x.ex.map(a=>a[0]).join(' / '),'Trái nghĩa':x.ant.map(a=>a[0]).join(', ')}))));
+
+show();
+if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+}
+</script>
+</body>
+</html>
