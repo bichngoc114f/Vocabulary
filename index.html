@@ -76,6 +76,7 @@ li:first-child{border-top:0}
 li .t{flex:1}
 .en{margin:0;font-size:17px;font-weight:500}
 .vi{margin:2px 0 0;color:var(--mute);font-size:15px}
+.who{font-weight:700;color:var(--coral);margin-right:6px}
 .k{display:inline-block;min-width:6.5em;font-size:13px;font-weight:700;color:var(--coral)}
 .none{color:var(--mute);font-style:italic}
 .spk{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--chip);color:var(--ink);display:grid;place-items:center}
@@ -151,6 +152,7 @@ mark{background:none;color:var(--coral);font-weight:700}
 
 <div class="msg" id="msg" role="status"></div>
 
+<script src="vi-du.js"></script>
 <script>
 {
 // Bộ từ (trình độ trung cấp B1–B2, phát âm Anh Mỹ). Mỗi dạng từ: [từ, nghĩa]; '' = không có dạng phổ biến.
@@ -276,6 +278,8 @@ const W=[
  ant:[['unattractive','kém hấp dẫn'],['unappealing','không lôi cuốn']],
  f:{n:['attraction','sự thu hút'],v:['attract','thu hút'],a:['attractive','hấp dẫn'],r:['attractively','một cách hấp dẫn']}}
 ];
+// Ghép thêm câu ví dụ và hội thoại từ vi-du.js
+if(typeof MORE!=='undefined')W.forEach(x=>{const m=MORE[x.w];if(m){x.ex=x.ex.concat(m.x||[]);x.hd=m.hd||[]}});
 
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -306,6 +310,19 @@ function say(text,btn){
   u.onend=u.onerror=()=>{btn&&btn.classList.remove('on')};
   synth.speak(u);
 }
+// Đọc cả đoạn hội thoại, mỗi người một giọng (nếu máy có 2 giọng Anh Mỹ)
+function talk(lines,btn){
+  if(!synth){toast('Thiết bị này chưa hỗ trợ đọc. Hãy mở bằng Safari.');return}
+  synth.cancel();if(playing)playing.classList.remove('on');
+  const vs=synth.getVoices().filter(v=>/^en[-_]US/i.test(v.lang));
+  const v2=vs.find(v=>v!==voice&&/Aaron|Fred|Alex|Nathan|Tom|Evan|Male/i.test(v.name))||vs.find(v=>v!==voice)||voice;
+  const names=[...new Set(lines.map(l=>l[0]))];
+  playing=btn;btn&&btn.classList.add('on');
+  lines.forEach((l,i)=>{const u=new SpeechSynthesisUtterance(l[1]);u.lang='en-US';u.rate=rate;
+    const vv=names.indexOf(l[0])===0?voice:v2;if(vv)u.voice=vv;
+    if(i===lines.length-1)u.onend=u.onerror=()=>{btn&&btn.classList.remove('on')};
+    synth.speak(u)});
+}
 let tt;function toast(s){const m=$('msg');m.textContent=s;m.style.display='block';clearTimeout(tt);tt=setTimeout(()=>m.style.display='none',3500)}
 
 // Màn hình chính
@@ -328,8 +345,10 @@ function detail(){
   const famAll=[F.n,F.v,F.a,F.r].filter(Boolean).map(v=>v[0]);
   const exAll=x.ex.map(e=>e[0]).join(' ... ');
   $('dBody').innerHTML=`
-  <section><div class="sh"><h2>Câu ví dụ</h2><button class="all" data-say="${esc(exAll)}">${ICON}Đọc cả phần</button></div>
+  <section><div class="sh"><h2>Câu ví dụ (${x.ex.length})</h2><button class="all" data-say="${esc(exAll)}">${ICON}Đọc cả phần</button></div>
    <ul>${x.ex.map(e=>`<li><div class="t"><p class="en">${hl(e[0],x.w)}</p><p class="vi">${esc(e[1])}</p></div>${spk(e[0])}</li>`).join('')}</ul></section>
+  ${x.hd&&x.hd.length?`<section><div class="sh"><h2>Hội thoại</h2><button class="all" id="dTalk">${ICON}Nghe cả đoạn</button></div>
+   <ul>${x.hd.map(l=>`<li><div class="t"><p class="en"><span class="who">${esc(l[0])}:</span>${hl(l[1],x.w)}</p><p class="vi">${esc(l[2])}</p></div>${spk(l[1])}</li>`).join('')}</ul></section>`:''}
   <section><div class="sh"><h2>Từ trái nghĩa</h2><button class="all" data-say="${esc(x.ant.map(a=>a[0]).join(', '))}">${ICON}Đọc cả phần</button></div>
    <ul>${x.ant.map(a=>`<li><div class="t"><p class="en">${esc(a[0])}</p><p class="vi">${esc(a[1])}</p></div>${spk(a[0])}</li>`).join('')}</ul></section>
   <section><div class="sh"><h2>Họ từ</h2><button class="all" data-say="${esc(famAll.join(', '))}">${ICON}Đọc cả phần</button></div>
@@ -371,6 +390,7 @@ document.addEventListener('click',e=>{
     case 'hPrev':off--;home();break;
     case 'hNext':off++;home();break;
     case 'hList':go('danh-sach');break;
+    case 'dTalk':talk(cur().hd,b);break;
     case 'hBg':$('bgFile').click();break;
     case 'hBgOff':try{localStorage.removeItem('tm-bg')}catch(e){}applyBg();break;
     case 'sNorm':setRate(0.9);break;
