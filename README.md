@@ -1,6 +1,6 @@
 # Vocabulary – Từ mới mỗi ngày
 
-Web app học từ tiếng Anh (B1–B2): mỗi ngày một từ mới, bấm vào để xem câu ví dụ, từ trái nghĩa, các dạng từ, có nút loa đọc phát âm (bình thường và chậm).
+Web app học từ tiếng Anh (B2): mỗi ngày một từ mới, bấm vào để xem câu ví dụ, từ trái nghĩa, các dạng từ, có nút loa đọc phát âm (bình thường và chậm).
 
 Link: https://bichngoc114f.github.io/Vocabulary/
 
